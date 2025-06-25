@@ -54,3 +54,14 @@ CREATE TABLE IF NOT EXISTS Stagioni (
     FOREIGN KEY (IdContenuto) REFERENCES SerieTV(IdContenuto) ON DELETE CASCADE,
     FOREIGN KEY (IdNumStagione) REFERENCES Stagioni(IdNumEpisodi) ON DELETE CASCADE
 ); 
+
+-- Tabella Visualizzazioni 
+CREATE TABLE IF NOT EXISTS Stagioni (
+    IdContenuto INTEGER NOT NULL, 
+    IdNumStagione INTEGER NOT NULL,
+    IdNumEpisodi INTEGER NOT NULL,
+    Durata INTEGER NOT NULL,  
+    PRIMARY KEY (IdContenuto, IdNumStagione, IdNumEpisodi),
+    FOREIGN KEY (IdContenuto) REFERENCES SerieTV(IdContenuto) ON DELETE CASCADE,
+    FOREIGN KEY (IdNumStagione) REFERENCES Stagioni(IdNumEpisodi) ON DELETE CASCADE
+); 
