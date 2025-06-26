@@ -94,14 +94,14 @@ CREATE TABLE IF NOT EXISTS ListaContenuti(
 
 -- Tabella Attori 
 CREATE TABLE IF NOT EXISTS Attori (
-    IdAttore VARCHAR(50) PRIMARY KEY AUTOINCREMENT,
+    IdAttore INTEGER PRIMARY KEY AUTOINCREMENT,
     NomeAttore VARCHAR(50) NOT NULL,
     CognomeAttore Varchar(50) NOT NULL
 );
 
 -- Tabella Attori Contenuti
 CREATE TABLE IF NOT EXISTS AttoriContenuti(
-    IdAttore VARCHAR(50) NOT NULL,
+    IdAttore INTEGER NOT NULL,
     IdContenuto INTEGER NOT NULL,  
     PRIMARY KEY (IdContenuto, IdAttore),
     FOREIGN KEY (IdAttore) REFERENCES Attori(IdAttore) ON DELETE CASCADE,
@@ -110,13 +110,13 @@ CREATE TABLE IF NOT EXISTS AttoriContenuti(
 
 -- Tabella Generi 
 CREATE TABLE IF NOT EXISTS Generi(
-    IdGenere VARCHAR(50) PRIMARY KEY AUTOINCREMENT,
+    IdGenere INTEGER PRIMARY KEY AUTOINCREMENT,
     NomeGenere VARCHAR(50) NOT NULL
 ); 
 
 -- Tabella Generi Contenuti
 CREATE TABLE IF NOT EXISTS GeneriContenuti(
-    IdGenere VARCHAR(50) NOT NULL,
+    IdGenere INTEGER NOT NULL,
     IdContenuto INTEGER NOT NULL, 
     PRIMARY KEY (IdGenere, IdContenuto),
     FOREIGN KEY (IdGenere) REFERENCES Generi(IdGenere) ON DELETE CASCADE,
