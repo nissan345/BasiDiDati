@@ -94,7 +94,7 @@ CREATE TABLE IF NOT EXISTS ListaContenuti(
 
 -- Tabella Attori 
 CREATE TABLE IF NOT EXISTS Attori (
-    IdAttore VARCHAR(50) PRIMARY KEY,
+    IdAttore VARCHAR(50) PRIMARY KEY AUTOINCREMENT,
     NomeAttore VARCHAR(50) NOT NULL,
     CognomeAttore Varchar(50) NOT NULL
 );
@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS AttoriContenuti(
 
 -- Tabella Generi 
 CREATE TABLE IF NOT EXISTS Generi(
-    IdGenere VARCHAR(50) PRIMARY KEY,
+    IdGenere VARCHAR(50) PRIMARY KEY AUTOINCREMENT,
     NomeGenere VARCHAR(50) NOT NULL
 ); 
 
