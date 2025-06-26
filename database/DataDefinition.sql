@@ -16,8 +16,7 @@ CREATE TABLE IF NOT EXISTS Contenuti (
     Titolo VARCHAR(50) NOT NULL, 
     DataUscita DATE NOT NULL, 
     CasaProduzione VARCHAR(50) NOT NULL, 
-    Regista VARCHAR(50) NOT NULL, 
-    Accesso BOOLEAN DEFAULT 0, 
+    Regista VARCHAR(50) NOT NULL,  
     LimiteEta INTEGER DEFAULT 0, 
     CHECK(LimiteEta >= 0)
 ); 
