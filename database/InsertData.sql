@@ -186,4 +186,5 @@ INSERT INTO GeneriContenuti(IdGenere, IdContenuto) VALUES
 (5, 9),     -- Fantascienza, Jujutsu Kaisen
 (8, 9),     -- Anime, Jujutsu Kaisen
 (9, 9),     -- Shonen, Jujutsu Kaisen
-(10, 9);    -- Azione, Jujutsu Kaisen
+(10, 9);    -- Azione, Jujutsu Kaisengit
+
