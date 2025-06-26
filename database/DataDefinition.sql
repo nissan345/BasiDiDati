@@ -1,7 +1,7 @@
 -- DATABASE 
 
--- Tabella Utente 
-CREATE TABLE IF NOT EXISTS Utente (
+-- Tabella Utenti
+CREATE TABLE IF NOT EXISTS Utenti (
     IdUtente VARCHAR(20) PRIMARY KEY NOT NULL UNIQUE, 
     Nome VARCHAR(20) NOT NULL, 
     Cognome VARCHAR(20) NOT NULL, 
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS VisualizzazioneFilm (
     -- Capire se effettivamente questo valore ci serve oppure possiamo ricavare se un film o una serie è stata completata tramite durata e tempo visualizzazione
     Completato INTEGER DEFAULT 0,                                                   
     PRIMARY KEY (IdUtente, IdContenuto),
-    FOREIGN KEY (IdUtente) REFERENCES Utente(IdUtente) ON DELETE CASCADE,
+    FOREIGN KEY (IdUtente) REFERENCES Utenti(IdUtente) ON DELETE CASCADE,
     FOREIGN KEY (IdContenuto) REFERENCES Film(IdContenuto) ON DELETE CASCADE
 ); 
 
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS VisualizzazioneEpisodi(
     -- Capire se effettivamente questo valore ci serve oppure possiamo ricavare se un film o una serie è stata completata tramite durata e tempo visualizzazione
     Completato INTEGER DEFAULT 0,                                                   
     PRIMARY KEY (IdUtente, IdContenuto, IdNumStagione, IdNumEpisodi),
-    FOREIGN KEY (IdUtente) REFERENCES Utente(IdUtente) ON DELETE CASCADE,
+    FOREIGN KEY (IdUtente) REFERENCES Utenti(IdUtente) ON DELETE CASCADE,
     FOREIGN KEY (IdContenuto, IdNumStagione, IdNumEpisodi) REFERENCES Episodi(IdContenuto, IdNumStagione, IdNumEpisodi) ON DELETE CASCADE
 ); 
 
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS ListaContenuti(
     IdContenuto INTEGER NOT NULL, 
     DataAggiuntaLista DATE DEFAULT CURRENT_DATE, 
     PRIMARY KEY (IdUtente, IdContenuto),
-    FOREIGN KEY (IdUtente) REFERENCES Utente(IdUtente) ON DELETE CASCADE,
+    FOREIGN KEY (IdUtente) REFERENCES Utenti(IdUtente) ON DELETE CASCADE,
     FOREIGN KEY (IdContenuto) REFERENCES Contenuti(IdContenuto) ON DELETE CASCADE
 )
 
