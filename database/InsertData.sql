@@ -1,7 +1,7 @@
 -- Inserimento dati all'interno del database 
 
 -- Inserimento Utenti 
-INSERT INTO Utenti (Nome, Cognome, DataNascita, DataIscrizione, Abbonamento)
+INSERT INTO Utenti (IdUtente, Nome, Cognome, DataNascita, DataIscrizione, Abbonamento)
 ('Marta', 'Rossi', '2001-01-12', '2025-26-06', '1'),
 ('Federico', 'Verdi', '1990-05-16', '2024-11-07', '0'),
 ('Marco', 'Ciceroni', '2004-03-23', '2005-03-08', '0'),
@@ -29,14 +29,28 @@ INSERT INTO SerieTV (IdContenuto, NumStagioni)
 (); 
 
 -- Inserimento Stagioni
-INSERT INTO Stagioni (IdContenuto, IdNumStagione, NumEpisodi)
+INSERT INTO Stagioni (IdContenuto, IdStagione, NumEpisodi)
 (),
 (),
 (),
 (); 
 
 -- Inserimento Episodi 
-INSERT INTO Episodi (IdContenuto, IdNumStagione, )
+INSERT INTO Episodi (IdContenuto, IdStagione, IdEpisodio, Durata)
+(),
+(),
+(),
+(); 
+
+-- Inserimento Attori 
+INSERT INTO Attori (IdAttore, IdContenuto, NomeAttore, CognomeAttore)
+(),
+(),
+(),
+(); 
+
+-- Inserimento Generi 
+INSERT INTO Generi (IdGenere, IdContenuto, NomeGenere)
 (),
 (),
 (),
