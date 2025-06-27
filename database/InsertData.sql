@@ -1,11 +1,11 @@
 -- Inserimento dati all'interno del database 
 
 -- Inserimento Utenti 
-INSERT INTO Utenti (IdUtente, Nome, Cognome, DataNascita, DataIscrizione, Abbonamento) VALUES
-('Marta', 'Rossi', '2017-07-14', '2025-06-26', 1),
-('Federico', 'Verdi', '1990-05-16', '2024-11-07', 0),
-('Marco', 'Ciceroni', '2010-03-23', '2005-03-08', 0),
-('Sara', 'Verani', '1998-10-22', '2023-07-28', 1); 
+INSERT INTO Utenti (IdUtente, Nome, Cognome, DataNascita, DataIscrizione, Abbonamento, Password) VALUES
+('Marta', 'Rossi', '2017-07-14', '2025-06-26', 1, 'blck'),
+('Federico', 'Verdi', '1990-05-16', '2024-11-07', 0, 'barbie'),
+('Marco', 'Ciceroni', '2010-03-23', '2005-03-08', 0, 'pluto'),
+('Sara', 'Verani', '1998-10-22', '2023-07-28', 1, 'pippo'); 
 
 -- Inserimento Contenuti 
 INSERT INTO Contenuti (Titolo, DataUscita, CasaProduzione, Regista, LimiteEta) VALUES
