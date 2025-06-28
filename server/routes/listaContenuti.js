@@ -13,7 +13,7 @@ router.get('/utente/:idUtente', (req, res) =>{
         SELECT *
         FROM ListaContenuti lc
         JOIN Contenuti c ON lc.IdContenuto = c.IdContenuto
-        WHERE lc.IdUtente = ?;`; 
+        WHERE lc.IdUtente = ?;`;  
 
     // Gestione degli errori
     db.all(query, [idUtente], (err, rows)=>{

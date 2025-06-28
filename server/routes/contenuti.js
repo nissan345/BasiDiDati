@@ -3,7 +3,7 @@
 // Importazione dei moduli
 const express = require('express');
 const router = express.Router();
-const { db } = require('../database');
+const { db } = require('../database'); 
 
 // GET -> Ottieni tutti i contenuti disponibili
 router.get('/', (req, res) =>{

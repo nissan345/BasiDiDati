@@ -57,4 +57,4 @@ router.get('/serieTV/:idContenuto/stagioni/:idStagione', (req, res) =>{
     });
 });
 
-module.exports = router;
+module.exports = router; 

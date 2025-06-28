@@ -7,7 +7,7 @@ const { db } = require('../database');
 
 //GET -> Ottieni gli episodi disponibili di una stagione di una Serie TV
 router.get('/serieTV/:idContenuto/stagioni/:idStagione/episodi', (req, res) =>{
-    const { idContenuto, idStagione } = req.params;
+    const { idContenuto, idStagione } = req.params; 
 
     const query = `
         SELECT *

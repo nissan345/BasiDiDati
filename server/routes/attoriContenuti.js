@@ -7,7 +7,7 @@ const { db } = require('../database');
 
 //GET -> Ottieni tutti gli attori che hanno recitato in un Contenuto
 router.get('/:IdContenuto', (req, res) =>{
-    const { idContenuto } = req.params;
+    const { idContenuto } = req.params; 
 
     const query = `
         SELECT a.NomeAttore, a.CognomeAttore

@@ -11,7 +11,7 @@ router.get('/', (req, res) =>{
     const query = `
         SELECT *
         FROM Film f
-        JOIN Contenuti c ON f.IdContenuto = c.IdContenuto;`;
+        JOIN Contenuti c ON f.IdContenuto = c.IdContenuto;`; 
 
     // Gestione degli errori
     db.all(query, [], (err, rows)=>{
