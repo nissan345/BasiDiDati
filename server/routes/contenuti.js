@@ -9,7 +9,7 @@ const { db } = require('../database');
 router.get('/', (req, res) =>{
 const query = `
     SELECT *
-    FROM Contenuti;`
+    FROM Contenuti;`;
 
 // Gestione degli errori
 db.all(query, [], (err, rows)=>{
@@ -34,10 +34,9 @@ router.get('/:idContenuto/accesso', (req, res) => {
 
   // Query che prende info su utente e contenuto per verificare accesso
   const query = `
-    SELECT u.DataNascita, u.Abbonamento, c.LimiteEta
+    SELECT u.DataNascita, u.Abbonamento, c.LimiteEta, c.DataUscita
     FROM Utenti u, Contenuti c
-    WHERE u.IdUtente = ? AND c.IdContenuto = ?;
-  `;
+    WHERE u.IdUtente = ? AND c.IdContenuto = ?;`;
 
   db.get(query, [idUtente, idContenuto], (err, row) => {
     if (err) {
@@ -47,12 +46,22 @@ router.get('/:idContenuto/accesso', (req, res) => {
     if (!row) {
       return res.status(404).json({ error: 'Utente o contenuto non trovato' });
     }
-
+    
+    // Controllo età 
     const oggi = new Date();
     const dataNascita = new Date(row.DataNascita);
     const eta = oggi.getFullYear() - dataNascita.getFullYear();
+    const m = oggi.getMonth() - dataNascita.getMonth();
+    if (m < 0 || (m === 0 && oggi.getDate() < dataNascita.getDate())) {
+        eta--;
+    }
 
-    if (!row.Abbonamento) {
+    // Controllo data uscita
+    const dataUscita = new Date(row.DataUscita); 
+    const tempoUscita = (oggi.getFullYear() - dataUscita.getFullYear()) * 12 + (oggi.getMonth() - dataUscita.getMonth());
+    const abbonamentoPremium = row.Abbonamento === 1;
+
+    if (!abbonamentoPremium && tempoUscita < 12) {
       return res.status(403).json({ error: 'Utente non abbonato' });
     }
 
@@ -65,7 +74,7 @@ router.get('/:idContenuto/accesso', (req, res) => {
 });
 
 // Get -> Per ottenere un contenuto in base al titolo di un film, data di uscita, casa di produzione o regista
-router.get('/', (req, res)=>{
+router.get('/search', (req, res)=>{
     const { Titolo, DataUscita, CasaProduzione, Regista } = req.query;
 
     // Se non viene specificato nessun parametro di ricerca, allora manda un errore
@@ -76,7 +85,11 @@ router.get('/', (req, res)=>{
     const query = `
         SELECT *
         FROM Contenuti
-        WHERE Titolo = ? OR DataUscita = ? OR CasaProduzione = ? OR Regista = ?`
+        WHERE LOWER(Titolo) LIKE '%' || LOWER(?) || '%' COLLATE NOCASE
+              OR LOWER(CAST(DataUscita AS TEXT)) LIKE '%' || LOWER(?) || '%'
+              OR LOWER(CasaProduzione) LIKE '%' || LOWER(?) || '%' 
+              OR LOWER(Regista) LIKE '%' || LOWER(?) || '%';`; 
+
     db.all(query, [Titolo, DataUscita, CasaProduzione, Regista], (err, rows) => {
         if(err)
             return res.status(500).json({ error: err.message });
