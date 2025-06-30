@@ -10,7 +10,8 @@ router.get('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
     const {IdUtente, IdContenuto, IdStagione, IdEpisodio} = req.params;
     const query = `
     SELECT *
-    FROM VisualizzazioneEpisodi
+    FROM visualizzazioneEpisodi
+
     WHERE IdUtente = ? AND IdContenuto = ? AND IdStagione = ? AND IdEpisodio = ? AND TempoVisualizzazione > 0`
     // Gestione degli errori
     db.get(query, [IdUtente, IdContenuto, IdStagione, IdEpisodio], (err, row)=>{
@@ -19,7 +20,7 @@ router.get('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
             return res.status(500).json({ error: 'Errore nel database'});
         }
         if(!row){
-            return res.status(404).json({error: 'Visualizzazione episodio non troavata'});
+            return res.status(404).json({error: 'Visualizzazione episodio non trovata'});
         }
 
         console.log('Visualizzazione episodio:', row)
@@ -32,18 +33,19 @@ router.post('/', (req, res)=>{
     const {IdUtente, IdContenuto, IdStagione, IdEpisodio, TempoVisualizzazione} = req.body;
 
     // Controllo che ci sono tutti i parametri necessari per l'inserimento
-    if (!IdUtente || !IdContenuto || !IdStagione || !IdEpisodio || TempoVisualizzazione == null) {
+    if (!IdUtente || !IdContenuto || !IdStagione || !IdEpisodio) {
     return res.status(400).json({ error: 'Parametri mancanti o non validi' });
   }
 
     // Query per inserire il tempo di visualizzazione
-    const Insertquery = `INSERT INTO VisualizzazioneEpisodi
+    const insertQuery = `INSERT INTO visualizzazioneEpisodi
+
     (IdUtente, IdContenuto, IdStagione, IdEpisodio,TempoVisualizzazione)
     VALUES (?, ?, ?, ?, ?)
     `
     
 
-  db.run(Insertquery, [IdUtente, IdContenuto, IdStagione, IdEpisodio, TempoVisualizzazione], (err, result) => {
+  db.run(insertQuery, [IdUtente, IdContenuto, IdStagione, IdEpisodio, TempoVisualizzazione], (err, result) => {
   if (err) {
     console.error('Errore nel Database:', err);
     return res.status(500).json({ error: 'Errore interno del server' });
@@ -58,7 +60,8 @@ router.post('/', (req, res)=>{
 router.put('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
     const {IdUtente, IdContenuto, IdStagione, IdEpisodio} = req.params;
     const {TempoVisualizzazione} = req.body;
-    const updateQuery = `UPDATE VisualizzazioneEpisodi
+    const updateQuery = `UPDATE visualizzazioneEpisodi
+
                    SET TempoVisualizzazione = ?
                    WHERE IdUtente = ? 
                    AND IdContenuto = ?
@@ -67,7 +70,8 @@ router.put('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
 
     // Adesso bisogna controllare se la visualizzazione dell'episodio corrente è stata completata o meno
   const checkVisual = `SELECT V.TempoVisualizzazione, E.Durata
-                        FROM VisualizzazioneEpisodi V
+                        FROM visualizzazioneEpisodi
+                         V
                         JOIN Episodi E ON 
                             V.IdContenuto = E.IdContenuto
                             AND V.IdStagione = E.IdStagione
@@ -93,14 +97,16 @@ router.put('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
             return res.status(500).json({error: 'Errore nel database'});
         } 
         if (!row) {
-            return res.status(404).json({ error: 'Tempo Visualizzazione non torvato'});
+            return res.status(404).json({ error: 'Tempo Visualizzazione non trovato'});
         }
             // Controllo completamento
             const completato =  row.TempoVisualizzazione >= row.Durata; 
             // episodio completato
             res.json({
                 message: 'Tempo visualizzazione aggiornato!',
-                completato: completato
+                completato: completato,
+                tempoVisualizzazione: row.TempoVisualizzazione,
+                durata: row.Durata
             })
             
         });
