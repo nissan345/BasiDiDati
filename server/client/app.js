@@ -41,7 +41,9 @@
             })
             .then(r => r.json())
             .then(d => {
-                if (d.utente && !d.error) {
+                if (d.utente) {
+                    console.log('Risposta login:', d); // Debug
+                    
                     utenteCorrente = d.utente;
                     document.getElementById('auth-section').classList.add('hidden');
                     document.getElementById('main-section').classList.remove('hidden');
@@ -67,7 +69,7 @@
             const cognome = document.getElementById('reg-cognome').value;
             const user = document.getElementById('reg-username').value;
             const pass = document.getElementById('reg-password').value;
-            const nascita = document.getElementById('reg-birthdate').value;
+            const nascita = document.getElementById('reg-dataNascita').value;
             const abbonamento = document.getElementById('reg-abbonamento').value;
 
             if (!user || !pass || !nome || !cognome || !nascita || !abbonamento) {
@@ -90,7 +92,7 @@
             })
             .then(r => r.json())
             .then(re => {
-                if (re.utente && !re.error) {
+                if (re.utente) {
                     utenteCorrente = re.utente;
                     document.getElementById('auth-section').classList.add('hidden');
                     document.getElementById('main-section').classList.remove('hidden');

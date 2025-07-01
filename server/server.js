@@ -7,6 +7,7 @@ const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const util = require('util');
 
+
 const app = express();
 const port = 3000;                            // Configurazione porta fissa
 
@@ -26,13 +27,9 @@ const routeListaContenuti = require('./routes/listaContenuti');
 
 // Inizializzazione connessione al DB
 const dbPath = path.join(__dirname, '../database/database.sqlite');
-const db = new sqlite3.Database(dbPath, (err) =>{
-    if(err){
-        console.error('Errore di connessione al database:', err.message);
-    }else{
-        console.log('Connesso al Database');
-    }
-});
+
+const { db, query } = require('./database');
+
 const dbAll = util.promisify(db.all).bind(db);   
 // Middleware per servire i fil statici
 app.use(express.static(path.join(__dirname, '../client')));

@@ -1,4 +1,4 @@
-// ROOUTE PER GLI UTENTI
+// ROUTE PER GLI UTENTI
 
 // Importazione di moduli
 const express = require('express');
@@ -17,6 +17,7 @@ router.post('/registrazione', (req, res) =>{
             return res.status(400).json({ error: 'La data di nascita deve essere nel formato YYYY-MM-DD' });
         }
 
+        
     // Verifica che l'utente esiste già
     const controllo = 'SELECT * FROM Utenti WHERE IdUtente = ?';
 
@@ -24,20 +25,37 @@ router.post('/registrazione', (req, res) =>{
         if (err) return res.status(500).json({ error: 'Errore nel Database' });
 
         if (row) return res.status(409).json({ error: 'IdUtente già registrato' });
-
+        // Converti abbonamento
+        const abbonamentoInt = parseInt(Abbonamento);
+        if (isNaN(abbonamentoInt)) {
+            return res.status(400).json({ error: 'Tipo abbonamento non valido' });
+        }
         
 
         // Altrimenti inserisce il nuovo utente
         const inserisciUtente = 'INSERT INTO Utenti (IdUtente, Nome, Cognome, DataNascita, Abbonamento, Password) VALUES (?, ?, ?, ?, ?, ?)';
         db.run(inserisciUtente, [IdUtente, Nome, Cognome, DataNascita, Abbonamento, Password], function (err) {
-            if (err)
-                return res.status(500).json({ error: 'Errore durante la registrazione' });
+            if (err){
+                     return res.status(500).json({ error: 'Errore durante la registrazione' });
+            }
+            const utente = {
+                            IdUtente: IdUtente,
+                            Nome: Nome,
+                            Cognome: Cognome,
+                            DataNascita: DataNascita,
+                            Abbonamento: Abbonamento
+            };
 
+            res.status(201).json({ 
+                message: 'Utente registrato', 
+                utente: utente 
+            });
             // Invio della risposta al client
-            res.status(201).json({ message: 'Utente registrato', id: this.lastID });
+            res.status(201).json({ message: 'Utente registrato', utente: utente  });
         });
-    });   
-});
+            })
+        });  
+
 
 // POST -> Login
 router.post('/login', (req, res)=>{
@@ -50,8 +68,13 @@ router.post('/login', (req, res)=>{
 
     // Gestione degli errori
     db.get(loginUtente, [IdUtente, Password], (err, row) => {
-        if (err)
-            return res.status(500).json({ error: 'Errore nel database' });
+        if (err){
+            console.error('DATABASE ERROR DETAILS:', err); // Log completo
+            return res.status(500).json({ 
+                error: 'Errore nel database',
+                details: err.message
+        })}
+             
         if (!row)
             return res.status(401).json({ error: 'Credenziali non valide' });
 

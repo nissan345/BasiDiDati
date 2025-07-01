@@ -16,7 +16,7 @@ INSERT INTO Contenuti (Titolo, DataUscita, CasaProduzione, Regista, LimiteEta) V
 ('Fear Street: Prom Queen', '2025-05-23','Chemin Entertainment', 'Matt Palmer', 18),
 ('Stranger Things', '2016-07-15', 'Camp Hero Productions', 'Duffer Brothers', 16),
 ('Nana', '2006-04-05', 'Madhouse', 'Morio Asaka', 10),
-('When The Life Gives You Tangerines', '2025-03-07', 'Pan Entertainment', 13),
+('When The Life Gives You Tangerines', '2025-03-07', 'Pan Entertainment','Lee Yoon-jung', 13),
 ('Jujutsu Kaisen', '2020-10-03', 'MAPPA', 'Sunghoo Park', 16);
 
 -- Inserimento Film 

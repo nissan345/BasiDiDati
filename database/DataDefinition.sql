@@ -1,5 +1,5 @@
 -- DATABASE 
-
+DROP TABLE IF EXISTS Utenti;
 -- Tabella Utenti
 CREATE TABLE IF NOT EXISTS Utenti (
     IdUtente VARCHAR(50) PRIMARY KEY, 
