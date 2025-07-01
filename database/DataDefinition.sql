@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS Utenti (
     Cognome VARCHAR(50) NOT NULL, 
     DataNascita DATE NOT NULL, 
     DataIscrizione DATE DEFAULT CURRENT_DATE, 
-    Abbonamento BOOLEAN DEFAULT 0,
+    Abbonamento INTEGER DEFAULT 0,
     Password VARCHAR(255) NOT NULL
 );
 

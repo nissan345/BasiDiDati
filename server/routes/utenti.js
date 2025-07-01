@@ -7,8 +7,8 @@ const { db } = require('../database');
 
 // POST -> Registrazione
 router.post('/registrazione', (req, res) =>{
-    const{ IdUtente, Password, Nome, Cognome, DataNascita, Abbonamento} = req.body;
-    if(!IdUtente || !Password || !Nome || !Cognome || !DataNascita) {
+    const{ IdUtente, Nome, Cognome, DataNascita, Abbonamento, Password} = req.body;
+    if(!IdUtente || !Nome || !Cognome || !DataNascita || !Abbonamento|| !Password) {
         return res.status(400).json({ error: 'Inserisci i campi obbligatori' });
     }
     // Controllo sull'inserimento della data di nascita
@@ -16,8 +16,6 @@ router.post('/registrazione', (req, res) =>{
         if (!dataNascitaRegex.test(DataNascita)) {
             return res.status(400).json({ error: 'La data di nascita deve essere nel formato YYYY-MM-DD' });
         }
-    // Verifica lo stato dell'abbonamento
-    const abbonamentoVal = Abbonamento ? 1 : 0;
 
     // Verifica che l'utente esiste già
     const controllo = 'SELECT * FROM Utenti WHERE IdUtente = ?';
@@ -30,8 +28,8 @@ router.post('/registrazione', (req, res) =>{
         
 
         // Altrimenti inserisce il nuovo utente
-        const inserisciUtente = 'INSERT INTO Utenti (IdUtente, Password, Nome, Cognome, DataNascita, Abbonamento) VALUES (?, ?, ?, ?, ?, ?)';
-        db.run(inserisciUtente, [IdUtente, Password, Nome, Cognome, DataNascita, abbonamentoVal], function (err) {
+        const inserisciUtente = 'INSERT INTO Utenti (IdUtente, Nome, Cognome, DataNascita, Abbonamento, Password) VALUES (?, ?, ?, ?, ?, ?)';
+        db.run(inserisciUtente, [IdUtente, Nome, Cognome, DataNascita, Abbonamento, Password], function (err) {
             if (err)
                 return res.status(500).json({ error: 'Errore durante la registrazione' });
 

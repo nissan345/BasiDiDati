@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it"> 
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Piattaforma Streaming</title> 
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Streamly</h1>
+            <p>La tua piattaforma di streaming preferita</p>
+        </header>
+
+        <!-- Login e registrazione -->
+        <div id="auth-section">
+            <div class="auth-container">
+                <div class="auth-form">
+                    <div class="card">
+                        <h2>Registrati</h2>
+                        <form id="register-form" onsubmit="registrazione(event)">
+                            <div class="form-group">
+                                <label for="reg-nome">Nome:</label>
+                                <input type="text" id="reg-nome" name="nome" placeholder="Nome" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reg-cognome">Cognome:</label>
+                                <input type="text" id="reg-cognome" name="cognome" placeholder="Cognome" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reg-username">Username:</label>
+                                <input type="text" id="reg-username" name="username" placeholder="Username" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reg-password">Password:</label>
+                                <input type="password" id="reg-password" name="password" placeholder="Password" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reg-birthdate">Data di nascita:</label>
+                                <input type="date" id="reg-birthdate" name="birthdate" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="reg-abbonamento">Vuoi fare un abbonamento?</label>
+                                <select id="reg-abbonamento" name="abbonamento">
+                                    <option value="0">Basic</option>
+                                    <option value="1">Premium</option>
+                                </select>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn">Registrati</button>
+                                <p id="reg-msg" class="message"></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="auth-form">
+                    <div class="card">
+                        <h2>Accedi</h2>
+                        <form id="login-form" onsubmit="login(event)">
+                            <div class="form-group">
+                                <label for="login-username">Username:</label>
+                                <input type="text" id="login-username" name="username" placeholder="Username" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="login-password">Password:</label>
+                                <input type="password" id="login-password" name="password" placeholder="Password" required />
+                            </div>
+                            <div>
+                                <button type="submit" class="btn">Login</button>
+                                <p id="login-msg" class="message"></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pagina Principale -->
+        <div id="main-section" class="hidden">
+            <!-- Navigazione tra le sezioni -->
+            <div class="navigation">
+                <button class="btn" onclick="mostraSezione('film-list-section')">Film</button>
+                <button class="btn" onclick="mostraSezione('series-list-section')">Serie TV</button>
+                <button class="btn" onclick="mostraSezione('personal-content-section')">I Miei Contenuti</button>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+            
+            <!-- Container generale per tutti i contenuti -->
+            <div id="content-container">
+                <!-- Sezione Film -->
+                <div id="film-list-section" class="content-section">
+                    <div class="card">
+                        <h2>Lista Film</h2>
+                        <div id="film-list-container" class="content-container"></div>
+                    </div>
+                </div>
+                
+                <!-- Sezione Serie TV -->
+                <div id="series-list-section" class="content-section hidden">
+                    <div class="card">
+                        <h2>Lista Serie TV</h2>
+                        <div id="series-list-container" class="content-container"></div>
+                    </div>
+                </div>
+                
+                <!-- Sezione Contenuti Personali -->
+                <div id="personal-content-section" class="content-section hidden">
+                    <div class="card">
+                        <h2>I Miei Contenuti</h2>
+                        <div id="saved-content-container" class="content-container"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>Contenuti in Visione</h2>
+                        <div id="viewing-progress-container" class="content-container"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dettagli contenuti -->
+            <div id="content-detail-section" class="hidden">
+                <div class="detail-view">
+                    <div class="detail-header">
+                        <h2 id="detail-title">Dettagli</h2>
+                        <button class="btn btn-secondary" onclick="nascondiDettagli()">← Torna</button>
+                    </div>
+                    <div id="detail-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        
+        <!-- INIZIO DELLO SCRIPT -->
+        <script src="app.js"> </script>
+        
+      
+        
+</div>
