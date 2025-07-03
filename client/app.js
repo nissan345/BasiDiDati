@@ -125,6 +125,7 @@
             caricaTutteLeSerie();
             caricaContenutiSalvati();
             mostraSezione('film-list-section');
+            mostraSezione('series-list-section')
         }
 
         function caricaTuttiIFilm() {
@@ -408,12 +409,19 @@ function salvaContenuto(id) {
     })
     .then(r => {
         console.log('Response status:', r.status);
-        if (!r.ok) throw new Error('Status HTTP non OK: ' + r.status);
+        if (!r.ok) {
+            return r.text().then(text => {
+                throw new Error(`Status HTTP non OK: ${r.status} - ${text}`);
+            });
+        }
         return r.json();
+
     })
     .then(response => {
         console.log('Response JSON:', response);
         alert(response.message || "Contenuto salvato con successo!");
+        document.getElementById('personal-content-section').classList.add('hidden');
+        document.getElementById('saved-content-container').classList.remove('hidden');
         caricaContenutiSalvati();
     })
     .catch(error => {

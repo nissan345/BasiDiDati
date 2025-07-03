@@ -30,10 +30,10 @@ router.get('/utente/:idUtente', (req, res) =>{
 
 // POST -> Aggiungi un contenuto alla lista di un utente
 router.post('/salva', (req, res) => {
-    const { idUtente, idContenuto } = req.body;
+    const { IdUtente, IdContenuto } = req.body;
 
-    if (!idUtente || !idContenuto) {
-        return res.status(400).json({ error: 'idUtente e idContenuto sono obbligatori' });
+    if (!IdUtente || !IdContenuto) {
+        return res.status(400).json({ error: 'IdUtente e idContenuto sono obbligatori' });
     }
 
     // Verifica se il contenuto è già presente nella lista
@@ -41,7 +41,7 @@ router.post('/salva', (req, res) => {
         SELECT 1 FROM ListaContenuti
         WHERE IdUtente = ? AND IdContenuto = ?;`;
 
-    db.get(checkQuery, [idUtente, idContenuto], (err, row) => {
+    db.get(checkQuery, [IdUtente, IdContenuto], (err, row) => {
         if (err) {
             console.error('Errore nel controllo duplicati:', err.message);
             return res.status(500).json({ error: 'Errore nel database' });
@@ -56,7 +56,7 @@ router.post('/salva', (req, res) => {
             INSERT INTO ListaContenuti (IdUtente, IdContenuto)
             VALUES (?, ?);`;
 
-        db.run(insertQuery, [idUtente, idContenuto], function (err) {
+        db.run(insertQuery, [IdUtente, IdContenuto], function (err) {
             if (err) {
                 console.error('Errore nell\'aggiunta del contenuto alla lista:', err.message);
                 return res.status(500).json({ error: 'Errore nel database' });

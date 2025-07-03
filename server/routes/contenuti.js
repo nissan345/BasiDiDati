@@ -5,24 +5,6 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database'); 
 
-// GET -> Ottieni tutti i contenuti disponibili
-router.get('/', (req, res) =>{
-const query = `
-    SELECT *
-    FROM Contenuti;`;
-
-// Gestione degli errori
-db.all(query, [], (err, rows)=>{
-    if (err) {
-            console.error('Errore nel recupero del contenuto: ', err.message);
-            return res.status(500).json({ error: 'Errore nel database' });
-        }
-        console.log('Contenuti trovate:', rows.length); // Debug
-        // Invio della risposta al client
-        res.json(rows);
-});
-});
-
 // GET -> Controllo accesso contenuto per utente
 router.get('/:idContenuto/accesso', (req, res) => {
   const { idContenuto } = req.params;
