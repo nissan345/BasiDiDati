@@ -93,6 +93,12 @@
             
             <!-- Container generale per tutti i contenuti -->
             <div id="content-container">
+                <div id="search-section">
+                <input type="text" id="search-titolo" placeholder="Titolo">
+                <button class="btn btn-primary" onclick="ricerca()">Cerca</button>
+            </div>
+         <div id="search-results-container"></div>
+         
                 <!-- Sezione Film -->
                 <div id="film-list-section" class="content-section">
                     <div class="card">
@@ -100,9 +106,9 @@
                         <div id="film-list-container" class="content-container"></div>
                     </div>
                 </div>
-                
+            
                 <!-- Sezione Serie TV -->
-                <div id="series-list-section" class="content-section hidden">
+                <div id="series-list-section" class="content-section">
                     <div class="card">
                         <h2>Lista Serie TV</h2>
                         <div id="series-list-container" class="content-container"></div>
@@ -122,6 +128,8 @@
                     </div>
                 </div>
             </div>
+
+            
             
             <!-- Dettagli contenuti -->
             <div id="content-detail-section" class="hidden">

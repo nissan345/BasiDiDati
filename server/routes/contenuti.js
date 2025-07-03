@@ -55,24 +55,21 @@ router.get('/:idContenuto/accesso', (req, res) => {
   });
 });
 
-// Get -> Per ottenere un contenuto in base al titolo di un film, data di uscita, casa di produzione o regista
+// Get -> Per ottenere un contenuto in base al titolo di un contenuto
 router.get('/search', (req, res)=>{
-    const { Titolo, DataUscita, CasaProduzione, Regista } = req.query;
+    const { Titolo } = req.query;
 
     // Se non viene specificato nessun parametro di ricerca, allora manda un errore
-    if (!Titolo && !DataUscita && !CasaProduzione && !Regista) {
+    if (!Titolo) {
         return res.status(400).json({ error: 'Devi specificare almeno un criterio di ricerca' });
     }
 
     const query = `
         SELECT *
         FROM Contenuti
-        WHERE LOWER(Titolo) LIKE '%' || LOWER(?) || '%' COLLATE NOCASE
-              OR LOWER(CAST(DataUscita AS TEXT)) LIKE '%' || LOWER(?) || '%'
-              OR LOWER(CasaProduzione) LIKE '%' || LOWER(?) || '%' 
-              OR LOWER(Regista) LIKE '%' || LOWER(?) || '%';`; 
+        WHERE LOWER(Titolo) LIKE '%' || LOWER(?) || '%' COLLATE NOCASE`; 
 
-    db.all(query, [Titolo, DataUscita, CasaProduzione, Regista], (err, rows) => {
+    db.all(query, [Titolo], (err, rows) => {
         if(err)
             return res.status(500).json({ error: err.message });
         if (rows.length === 0)

@@ -188,22 +188,27 @@
                 });
         }
 
-        function mostraDettagliFilmContent(contenuto) {
+        async function mostraDettagliFilmContent(contenuto) {
             document.getElementById('detail-title').textContent = contenuto.Titolo;
             const detailContent = document.getElementById('detail-content');
+            const generi = await caricaGeneriContenuto(contenuto.IdContenuto);
+            const attori = await caricaAttoriContenuto(contenuto.IdContenuto);
+            const generiString = generi.map(g => g.NomeGenere).join(', '); 
+            const attoriString = attori.map(a => `${a.NomeAttore} ${a.CognomeAttore}`).join(', ');
             detailContent.innerHTML = `
                 <div class="film-detail">
                     <img src="https://via.placeholder.com/300x450?text=Copertina+Film" alt="Copertina ${contenuto.Titolo}" style="float: left; margin-right: 20px; width: 300px; border-radius: 8px;">
                     <div>
                         <p><strong>Anno:</strong> ${new Date(contenuto.DataUscita).getFullYear()}</p>
-                        <p><strong>Genere:</strong> ${contenuto.Genere}</p>
+                        <p><strong>Genere:</strong> ${generiString || 'N/D'}</p>
                         <p><strong>Produzione:</strong> ${contenuto.CasaProduzione}</p>
                         <p><strong>Regista:</strong> ${contenuto.Regista}</p>
+                        <p><strong>Attori:</strong> ${attoriString || 'N/D'}</p>
                         <p><strong>Durata:</strong> ${contenuto.Durata} min</p>
                         <p><strong>Valutazione:</strong> ⭐⭐⭐⭐☆ (4.2/5)</p>
                         <div class="actions" style="margin-top: 20px;">
                             <button class="btn btn-success" onclick="salvaContenuto(${contenuto.IdContenuto})">Salva</button>
-                            <button class="btn" onclick="caricaFilmInVisione(${contenuto.IdContenuto})">Riprendi visione</button>
+                            <button class="btn" onclick="caricaFilmInVisione(${contenuto.IdContenuto})">Visualizza</button>
                         </div>
                     </div>
                 </div>
@@ -225,17 +230,22 @@
                 });
         }
 
-        function mostraDettagliSerieContent(serie) {
+        async function mostraDettagliSerieContent(serie) {
             document.getElementById('detail-title').textContent = serie.Titolo;
             const detailContent = document.getElementById('detail-content');
+            const generi = await caricaGeneriContenuto(serie.IdContenuto);
+            const generiString = generi.map(g => g.NomeGenere).join(', '); 
+            const attori = await caricaAttoriContenuto(serie.IdContenuto);
+            const attoriString = attori.map(a => `${a.NomeAttore} ${a.CognomeAttore}`).join(', ');
             detailContent.innerHTML = `
                 <div class="series-detail">
                     <img src="https://via.placeholder.com/300x450?text=Copertina+Serie" alt="Copertina ${serie.Titolo}" style="float: left; margin-right: 20px; width: 300px; border-radius: 8px;">
                     <div>
                         <p><strong>Anno:</strong> ${new Date(serie.DataUscita).getFullYear()}</p>
-                        <p><strong>Genere:</strong> ${serie.Genere}</p>
+                        <p><strong>Genere:</strong> ${generiString || 'N/D'}</p>
                         <p><strong>Produzione:</strong> ${serie.CasaProduzione}</p>
                         <p><strong>Regista:</strong> ${serie.Regista}</p>
+                        <p><strong>Attori:</strong> ${attoriString || 'N/D'}</p>
                         <p><strong>Stagioni:</strong> ${serie.NumStagioni}</p>
                         <p><strong>Valutazione:</strong> ⭐⭐⭐⭐☆ (4.5/5)</p>
                         <div class="actions" style="margin-top: 20px;">
@@ -312,7 +322,7 @@
                                 </div>
                             </div>
                             <div class="actions" style="margin-top: 20px;">
-                                <button class="btn" onclick="caricaEpisodiInVisione(${IdContenuto}, ${IdStagione}, ${IdEpisodio})">Riprendi visione</button>
+                                <button class="btn" onclick="caricaEpisodiInVisione(${IdContenuto}, ${IdStagione}, ${IdEpisodio})">Visualizza</button>
                             </div>
                         </div>
                     `;
@@ -342,8 +352,8 @@
                         card.innerHTML = `
                             <div class="content-info">
                                 <h3>${contenuto.Titolo}</h3>
-                                <p><strong>Tipo:</strong> ${contenuto.Durata ? 'Film' : 'Serie TV'}</p>
-                                <button class="btn" onclick="${contenuto.Durata ? 
+                                <p><strong>Tipo:</strong> ${contenuto.Tipo === 'Film' ? 'Film' : 'Serie TV'}</p>
+                                <button class="btn" onclick="${contenuto.Tipo === 'Film' ? 
                                     `mostraDettagliFilm(${contenuto.IdContenuto})` : 
                                     `mostraDettagliSerie(${contenuto.IdContenuto})`
                                 }">Vedi dettagli</button>
@@ -358,77 +368,71 @@
         // Gestione visualizzazioni
         function caricaFilmInVisione(IdContenuto) {
             if (!utenteCorrente) return;
-            
             fetch(`/api/visualizzazioneFilm/${utenteCorrente.IdUtente}/${IdContenuto}`)
                 .then(res => {
                     if (res.status === 404) throw new Error('Nessun progresso');
                     return res.json();
                 })
                 .then(data => {
-                    alert(`Riprendi film dal minuto ${data.TempoVisualizzazione}`);
-                    // Implementa qui il player video
+                    alert(`Riprendi film dal minuto ${data.TempoVisualizzazione}`);       
                 })
                 .catch(() => {
-                    alert('Inizia la riproduzione dall\'inizio');
-                    // Implementa qui il player video
+                    alert('Inizia la riproduzione dall\'inizio'); 
                 });
         }
 
         function caricaEpisodiInVisione(IdContenuto, IdStagione, IdEpisodio) {
             if (!utenteCorrente) return;
-            
             fetch(`/api/visualizzazioneEpisodi/${utenteCorrente.IdUtente}/${IdContenuto}/${IdStagione}/${IdEpisodio}`)
                 .then(res => {
                     if (res.status === 404) throw new Error('Nessun progresso');
                     return res.json();
                 })
                 .then(data => {
-                    alert(`Riprendi episodio dal minuto ${data.TempoVisualizzazione}`);
-                    // Implementa qui il player video
+                    alert(`Riprendi episodio dal minuto ${data.TempoVisualizzazione}`);   
                 })
                 .catch(() => {
                     alert('Inizia la riproduzione dall\'inizio');
-                    // Implementa qui il player video
                 });
         }
 
         // Salvataggio contenuti
-function salvaContenuto(id) {
-    if (!utenteCorrente) {
-        alert('Devi effettuare il login per salvare i contenuti');
-        return;
-    }
-    
-    fetch('/api/listaContenuti/salva', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-            IdUtente: utenteCorrente.IdUtente, 
-            IdContenuto: id 
-        })
-    })
-    .then(r => {
-        console.log('Response status:', r.status);
-        if (!r.ok) {
-            return r.text().then(text => {
-                throw new Error(`Status HTTP non OK: ${r.status} - ${text}`);
+        function salvaContenuto(id) {
+            if (!utenteCorrente) {
+                alert('Devi effettuare il login per salvare i contenuti');
+                return;
+            }
+            
+            fetch('/api/listaContenuti/salva', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    IdUtente: utenteCorrente.IdUtente, 
+                    IdContenuto: id 
+                })
+            })
+            .then(r => {
+                console.log('Response status:', r.status);
+                if (!r.ok) {
+                    return r.text().then(text => {
+                        throw new Error(`Status HTTP non OK: ${r.status} - ${text}`);
+                    });
+                }
+                return r.json();
+
+            })
+            .then(response => {
+                console.log('Response JSON:', response);
+                alert(response.message || "Contenuto salvato con successo!");
+                document.getElementById('personal-content-section').classList.add('hidden');
+                document.getElementById('saved-content-container').classList.remove('hidden');
+                caricaContenutiSalvati();
+            })
+            .catch(error => {
+                console.error('Errore salvataggio contenuto:', error);
+                alert("Errore durante il salvataggio: " + error.message);
             });
         }
-        return r.json();
-
-    })
-    .then(response => {
-        console.log('Response JSON:', response);
-        alert(response.message || "Contenuto salvato con successo!");
-        document.getElementById('personal-content-section').classList.add('hidden');
-        document.getElementById('saved-content-container').classList.remove('hidden');
-        caricaContenutiSalvati();
-    })
-    .catch(error => {
-        console.error('Errore salvataggio contenuto:', error);
-        alert("Errore durante il salvataggio: " + error.message);
-    });
-}
 
 
 
@@ -443,4 +447,70 @@ function salvaContenuto(id) {
                 caricaContenuti();
             }
         });
+
+        async function caricaGeneriContenuto(idContenuto) {
+            try {
+                const response = await fetch(`/api/generi/${idContenuto}`);
+                if (!response.ok) {
+                    throw new Error('Errore nel caricamento generi');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Errore nel caricamento generi:', error);
+                return [];
+            }
+        }
+
+        async function caricaAttoriContenuto(idContenuto) {
+            try {
+                console.log('Caricamento attori per IdContenuto:', idContenuto); // Debug
+                const response = await fetch(`/api/attori/${idContenuto}`);
+                if (!response.ok) {
+                    throw new Error('Errore nel caricamento attori');
+                }
+                const attori = await response.json();
+                console.log('Attori ricevuti:', attori); // Debug
+                return attori;
+            } catch (error) {
+                console.error('Errore nel caricamento attori:', error);
+                return [];
+            }
+        }
+
+        function ricerca(){
+            if(!utenteCorrente) return;
+            const titolo = document.getElementById('search-titolo').value || '';
+
+            const params = new URLSearchParams({
+                                                Titolo: titolo,
+                                            });
     
+             fetch(`/api/contenuti/search?${params}`)
+                .then(r => r.json())
+                .then(contenuti => {
+                    const container = document.getElementById('search-results-container');
+                    container.innerHTML = '';
+                    
+                    if (contenuti.length === 0) {
+                        container.innerHTML = '<p>Nessun contenuto trovato</p>';
+                        return;
+                    }
+                    
+                    contenuti.forEach(contenuto => {
+                        const card = document.createElement('div');
+                        card.className = 'content-card';
+                        card.innerHTML = `
+                            <div class="content-info">
+                                <h3>${contenuto.Titolo}</h3>
+                                <p><strong>Tipo:</strong> ${contenuto.Tipo === 'Film' ? 'Film' : 'Serie TV'}</p>
+                                <button class="btn" onclick="${contenuto.Tipo === 'Film' ? 
+                                    `mostraDettagliFilm(${contenuto.IdContenuto})` : 
+                                    `mostraDettagliSerie(${contenuto.IdContenuto})`
+                                }">Vedi dettagli</button>
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                })
+                .catch(err => console.error('Errore nel trovare contenuti:', err));
+        }

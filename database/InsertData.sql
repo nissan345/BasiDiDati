@@ -8,16 +8,16 @@ INSERT INTO Utenti (IdUtente, Nome, Cognome, DataNascita, DataIscrizione, Abbona
 ('veri','Sara', 'Verani', '1998-10-22', '2023-07-28', 1, 'pippo'); 
 
 -- Inserimento Contenuti 
-INSERT INTO Contenuti (Titolo, DataUscita, CasaProduzione, Regista, LimiteEta) VALUES
-('Harry Potter e la pietra filosofale','2001-12-06','Warner Bros', 'Chris Columbus', 10),
-('Adventure Time','2010-04-05','Cartoon Network', 'Pendleton Ward', 10),
-('Oceania 2','2024-11-27','Walt Disney', 'Dave G. Derrick Jr.', 6),
-('Matrix','1999-05-07','Warner Bros', 'Andy Wachowski', 16), 
-('Fear Street: Prom Queen', '2025-05-23','Chemin Entertainment', 'Matt Palmer', 18),
-('Stranger Things', '2016-07-15', 'Camp Hero Productions', 'Duffer Brothers', 16),
-('Nana', '2006-04-05', 'Madhouse', 'Morio Asaka', 10),
-('When The Life Gives You Tangerines', '2025-03-07', 'Pan Entertainment','Lee Yoon-jung', 13),
-('Jujutsu Kaisen', '2020-10-03', 'MAPPA', 'Sunghoo Park', 16);
+INSERT INTO Contenuti (Titolo, DataUscita, CasaProduzione, Regista, LimiteEta, Tipo) VALUES
+('Harry Potter e la pietra filosofale','2001-12-06','Warner Bros', 'Chris Columbus', 10, 'Film'),
+('Adventure Time','2010-04-05','Cartoon Network', 'Pendleton Ward', 10, 'Serie TV'),
+('Oceania 2','2024-11-27','Walt Disney', 'Dave G. Derrick Jr.', 6, 'Film'),
+('Matrix','1999-05-07','Warner Bros', 'Andy Wachowski', 16, 'Film'), 
+('Fear Street: Prom Queen', '2025-05-23','Chemin Entertainment', 'Matt Palmer', 18, 'Film'),
+('Stranger Things', '2016-07-15', 'Camp Hero Productions', 'Duffer Brothers', 16, 'Serie TV'),
+('Nana', '2006-04-05', 'Madhouse', 'Morio Asaka', 10, 'Serie TV'),
+('When The Life Gives You Tangerines', '2025-03-07', 'Pan Entertainment','Lee Yoon-jung', 13, 'Serie TV'),
+('Jujutsu Kaisen', '2020-10-03', 'MAPPA', 'Sunghoo Park', 16, 'Serie TV');
 
 -- Inserimento Film 
 INSERT INTO Film (IdContenuto, Durata) VALUES
@@ -188,3 +188,11 @@ INSERT INTO GeneriContenuti(IdGenere, IdContenuto) VALUES
 (9, 9),     -- Shonen, Jujutsu Kaisen
 (10, 9);    -- Azione, Jujutsu Kaisengit
 
+INSERT INTO VisualizzazioneEpisodi(IdUtente, IdContenuto, IdStagione, IdEpisodio, TempoVisualizzazione ) VALUES
+('Marta',2, 1, 1, 5),  --Primo episodio di Adventure Time
+('Marta',9, 1, 1, 20);
+
+INSERT INTO VisualizzazioneFilm(IdUtente, IdContenuto,TempoVisualizzazione) VALUES
+('Federico',1, 90),   
+('Marta',3, 50),   
+('Marta',4, 16);

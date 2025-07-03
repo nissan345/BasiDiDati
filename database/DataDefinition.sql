@@ -1,5 +1,7 @@
 -- DATABASE 
 DROP TABLE IF EXISTS Utenti;
+DROP TABLE IF EXISTS Contenuti;
+DROP TABLE IF EXISTS AttoriContenuti;
 -- Tabella Utenti
 CREATE TABLE IF NOT EXISTS Utenti (
     IdUtente VARCHAR(50) PRIMARY KEY, 
@@ -19,6 +21,7 @@ CREATE TABLE IF NOT EXISTS Contenuti (
     CasaProduzione VARCHAR(50) NOT NULL, 
     Regista VARCHAR(50) NOT NULL,  
     LimiteEta INTEGER DEFAULT 0, 
+    Tipo VARCHAR(10),
     CHECK(LimiteEta >= 0)
 ); 
 
@@ -104,7 +107,7 @@ CREATE TABLE IF NOT EXISTS Attori (
 CREATE TABLE IF NOT EXISTS AttoriContenuti(
     IdAttore INTEGER NOT NULL,
     IdContenuto INTEGER NOT NULL,  
-    PRIMARY KEY (IdContenuto, IdAttore),
+    PRIMARY KEY (IdAttore, IdContenuto),
     FOREIGN KEY (IdAttore) REFERENCES Attori(IdAttore) ON DELETE CASCADE,
     FOREIGN KEY (IdContenuto) REFERENCES Contenuti(IdContenuto) ON DELETE CASCADE
 );
