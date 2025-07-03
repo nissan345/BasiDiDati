@@ -54,7 +54,7 @@ app.use('/api/listaContenuti', routeListaContenuti);
 
 // Route per la pagina principale dell'index
 app.get('/', (req,res)=>{
-    res.sendFile(path.join(__dirname, '../client/index.html'));
+    res.sendFile(path.join(__dirname, '/client/index.html'));
 });
 
 // Verifica della connessione al database

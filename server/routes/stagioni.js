@@ -9,9 +9,10 @@ const { db } = require('../database');
 router.get('/serieTV/:idContenuto/stagioni', (req, res) =>{
     const { idContenuto } = req.params;
     const query = `
-        SELECT *
-        FROM Stagioni 
-        WHERE IdContenuto = ?;`;
+        SELECT st.*, c.DataUscita
+        FROM Stagioni st
+        JOIN Contenuti c ON st.IdContenuto = c.IdContenuto
+        WHERE st.IdContenuto = ?;`;
 
     // Gestione degli errori
     db.all(query, [idContenuto], (err, rows)=>{
@@ -36,10 +37,11 @@ router.get('/serieTV/:idContenuto/stagioni/:idStagione', (req, res) =>{
     const { idContenuto, idStagione } = req.params;
 
     const query = `
-        SELECT *
-        FROM Stagioni
-        WHERE IdContenuto = ?
-              AND IdStagione = ?;`; 
+        SELECT st.*, c.DataUscita
+        FROM Stagioni st
+        JOIN Contenuti c ON st.IdContenuto = c.IdContenuto
+        WHERE st.IdContenuto = ?
+              AND st.IdStagione = ?;`; 
 
     // Gestione degli errori
     db.get(query, [idContenuto, idStagione], (err, row)=>{

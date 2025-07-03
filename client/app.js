@@ -20,6 +20,13 @@
             utenteCorrente = null;
             document.getElementById('main-section').classList.add('hidden');
             document.getElementById('auth-section').classList.remove('hidden');
+
+            // Pulizia manuale dei form
+            document.getElementById('login-form').reset();
+            document.getElementById('register-form').reset();
+
+            // Nascondi eventuali dettagli aperti
+            nascondiDettagli();
         }
 
         // Gestione autenticazione
@@ -193,7 +200,6 @@
                         <p><strong>Regista:</strong> ${contenuto.Regista}</p>
                         <p><strong>Durata:</strong> ${contenuto.Durata} min</p>
                         <p><strong>Valutazione:</strong> ⭐⭐⭐⭐☆ (4.2/5)</p>
-                        <p><strong>Trama:</strong> ${contenuto.Trama || 'Non disponibile'}</p>
                         <div class="actions" style="margin-top: 20px;">
                             <button class="btn btn-success" onclick="salvaContenuto(${contenuto.IdContenuto})">Salva</button>
                             <button class="btn" onclick="caricaFilmInVisione(${contenuto.IdContenuto})">Riprendi visione</button>
@@ -231,7 +237,6 @@
                         <p><strong>Regista:</strong> ${serie.Regista}</p>
                         <p><strong>Stagioni:</strong> ${serie.NumStagioni}</p>
                         <p><strong>Valutazione:</strong> ⭐⭐⭐⭐☆ (4.5/5)</p>
-                        <p><strong>Trama:</strong> ${serie.Trama || 'Non disponibile'}</p>
                         <div class="actions" style="margin-top: 20px;">
                             <button class="btn btn-success" onclick="salvaContenuto(${serie.IdContenuto})">Salva</button>
                             <button class="btn" onclick="caricaTutteLeStagioni(${serie.IdContenuto})">Vedi stagioni</button>
@@ -257,7 +262,7 @@
                         stDiv.innerHTML = `
                             <h4>Stagione ${st.IdStagione}</h4>
                             <p><strong>Episodi:</strong> ${st.NumEpisodi}</p>
-                            <p><strong>Anno:</strong> ${new Date(st.Anno).getFullYear()}</p>
+                            <p><strong>Anno:</strong> ${new Date(st.DataUscita).getFullYear()}</p>
                             <button class="btn" onclick="caricaTuttiGliEpisodi(${IdContenuto}, ${st.IdStagione})">Vedi Episodi</button>
                         `;
                         detailContent.appendChild(stDiv);
@@ -279,9 +284,8 @@
                         const epDiv = document.createElement('div');
                         epDiv.className = 'episode-card';
                         epDiv.innerHTML = `
-                            <h4>Ep. ${ep.IdEpisodio}: ${ep.Titolo}</h4>
+                            <h4>Ep. ${ep.IdEpisodio}</h4>
                             <p><strong>Durata:</strong> ${ep.Durata} min</p>
-                            <p><strong>Data pubblicazione:</strong> ${new Date(ep.DataPubblicazione).toLocaleDateString()}</p>
                             <button class="btn" onclick="mostraDettaglioEpisodio(${IdContenuto}, ${ep.IdStagione}, ${ep.IdEpisodio})">Dettagli</button>
                         `;
                         detailContent.appendChild(epDiv);
@@ -294,8 +298,7 @@
         function mostraDettaglioEpisodio(IdContenuto, IdStagione, IdEpisodio) {
             fetch(`/api/episodi/serieTV/${IdContenuto}/stagioni/${IdStagione}/episodi/${IdEpisodio}`)
                 .then(res => res.json())
-                .then(episodio => {
-                    document.getElementById('detail-title').textContent = episodio.Titolo;
+                .then(e => {
                     const detailContent = document.getElementById('detail-content');
                     detailContent.innerHTML = `
                         <div class="episode-detail">
@@ -303,18 +306,16 @@
                                 <img src="https://via.placeholder.com/200x300?text=Copertina+Episodio" alt="Copertina episodio" style="border-radius: 8px;">
                                 <div>
                                     <p><strong>Stagione:</strong> ${IdStagione} - Episodio: ${IdEpisodio}</p>
-                                    <p><strong>Durata:</strong> ${episodio.Durata} min</p>
-                                    <p><strong>Data pubblicazione:</strong> ${new Date(episodio.DataPubblicazione).toLocaleDateString()}</p>
+                                    <p><strong>Durata:</strong> ${e.Durata} min</p>
                                     <p><strong>Valutazione:</strong> ⭐⭐⭐⭐☆ (4.0/5)</p>
                                 </div>
                             </div>
-                            <p><strong>Trama:</strong> ${episodio.Trama || 'Non disponibile'}</p>
                             <div class="actions" style="margin-top: 20px;">
                                 <button class="btn" onclick="caricaEpisodiInVisione(${IdContenuto}, ${IdStagione}, ${IdEpisodio})">Riprendi visione</button>
                             </div>
                         </div>
                     `;
-                    
+                    console.log(e); 
                     document.getElementById('content-detail-section').classList.remove('hidden');
                 });
         }
@@ -391,30 +392,37 @@
         }
 
         // Salvataggio contenuti
-        function salvaContenuto(id) {
-            if (!utenteCorrente) {
-                alert('Devi effettuare il login per salvare i contenuti');
-                return;
-            }
-            
-            fetch('/api/listaContenuti/salva', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    IdUtente: utenteCorrente.IdUtente, 
-                    IdContenuto: id 
-                })
-            })
-            .then(r => r.json())
-            .then(response => {
-                alert(response.message || "Contenuto salvato con successo!");
-                caricaContenutiSalvati();
-            })
-            .catch(error => {
-                console.error('Errore salvataggio contenuto:', error);
-                alert("Errore durante il salvataggio");
-            });
-        }
+function salvaContenuto(id) {
+    if (!utenteCorrente) {
+        alert('Devi effettuare il login per salvare i contenuti');
+        return;
+    }
+    
+    fetch('/api/listaContenuti/salva', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+            IdUtente: utenteCorrente.IdUtente, 
+            IdContenuto: id 
+        })
+    })
+    .then(r => {
+        console.log('Response status:', r.status);
+        if (!r.ok) throw new Error('Status HTTP non OK: ' + r.status);
+        return r.json();
+    })
+    .then(response => {
+        console.log('Response JSON:', response);
+        alert(response.message || "Contenuto salvato con successo!");
+        caricaContenutiSalvati();
+    })
+    .catch(error => {
+        console.error('Errore salvataggio contenuto:', error);
+        alert("Errore durante il salvataggio: " + error.message);
+    });
+}
+
+
 
         // Inizializzazione
         document.addEventListener('DOMContentLoaded', () => {

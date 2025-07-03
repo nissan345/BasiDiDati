@@ -29,7 +29,7 @@ router.get('/utente/:idUtente', (req, res) =>{
 });
 
 // POST -> Aggiungi un contenuto alla lista di un utente
-router.post('/', (req, res) => {
+router.post('/salva', (req, res) => {
     const { idUtente, idContenuto } = req.body;
 
     if (!idUtente || !idContenuto) {

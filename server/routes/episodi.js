@@ -38,8 +38,8 @@ router.get('/serieTV/:idContenuto/stagioni/:idStagione/episodi/:idEpisodio', (re
     const { idContenuto, idStagione, idEpisodio } = req.params;
 
     const query = `
-        SELECT e.*
-        FROM Episodi
+        SELECT *
+        FROM Episodi 
         WHERE IdContenuto = ?
               AND IdStagione = ?
               AND IdEpisodio = ?;`; 
