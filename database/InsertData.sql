@@ -189,10 +189,10 @@ INSERT INTO GeneriContenuti(IdGenere, IdContenuto) VALUES
 (10, 9);    -- Azione, Jujutsu Kaisengit
 
 INSERT INTO VisualizzazioneEpisodi(IdUtente, IdContenuto, IdStagione, IdEpisodio, TempoVisualizzazione ) VALUES
-('Marta',2, 1, 1, 5),  --Primo episodio di Adventure Time
-('Marta',9, 1, 1, 20);
+('mertiu', 2, 1, 1, 5),  --Primo episodio di Adventure Time
+('mertiu', 9, 1, 1, 20);
 
 INSERT INTO VisualizzazioneFilm(IdUtente, IdContenuto,TempoVisualizzazione) VALUES
-('Federico',1, 90),   
-('Marta',3, 50),   
-('Marta',4, 16);
+('fede',1, 90),   
+('mertiu',3, 50),   
+('mertiu',4, 16);
