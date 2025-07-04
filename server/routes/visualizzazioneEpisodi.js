@@ -11,8 +11,7 @@ router.get('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
     const query = `
     SELECT *
     FROM visualizzazioneEpisodi
-
-    WHERE IdUtente = ? AND IdContenuto = ? AND IdStagione = ? AND IdEpisodio = ? AND TempoVisualizzazione > 0`
+    WHERE IdUtente = ? AND IdContenuto = ? AND IdStagione = ? AND IdEpisodio = ? AND TempoVisualizzazione > 0`;
     // Gestione degli errori
     db.get(query, [IdUtente, IdContenuto, IdStagione, IdEpisodio], (err, row)=>{
         if(err){
@@ -38,11 +37,10 @@ router.post('/', (req, res)=>{
   }
 
     // Query per inserire il tempo di visualizzazione
-    const insertQuery = `INSERT INTO visualizzazioneEpisodi
-
-    (IdUtente, IdContenuto, IdStagione, IdEpisodio,TempoVisualizzazione)
-    VALUES (?, ?, ?, ?, ?)
-    `
+    const insertQuery = 
+      `INSERT INTO visualizzazioneEpisodi
+      (IdUtente, IdContenuto, IdStagione, IdEpisodio,TempoVisualizzazione)
+      VALUES (?, ?, ?, ?, ?)`; 
     
 
   db.run(insertQuery, [IdUtente, IdContenuto, IdStagione, IdEpisodio, TempoVisualizzazione], (err, result) => {
@@ -60,26 +58,27 @@ router.post('/', (req, res)=>{
 router.put('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
     const {IdUtente, IdContenuto, IdStagione, IdEpisodio} = req.params;
     const {TempoVisualizzazione} = req.body;
-    const updateQuery = `UPDATE visualizzazioneEpisodi
-
-                   SET TempoVisualizzazione = ?
-                   WHERE IdUtente = ? 
-                   AND IdContenuto = ?
-                   AND IdStagione = ?
-                   AND IdEpisodio = ?`
+    const updateQuery = 
+      `UPDATE visualizzazioneEpisodi
+      SET TempoVisualizzazione = ?
+      WHERE IdUtente = ? 
+      AND IdContenuto = ?
+      AND IdStagione = ?
+      AND IdEpisodio = ?`; 
 
     // Adesso bisogna controllare se la visualizzazione dell'episodio corrente è stata completata o meno
-  const checkVisual = `SELECT V.TempoVisualizzazione, E.Durata
-                        FROM visualizzazioneEpisodi
-                         V
-                        JOIN Episodi E ON 
-                            V.IdContenuto = E.IdContenuto
-                            AND V.IdStagione = E.IdStagione
-                            AND V.IdEpisodio = E.IdEpisodio
-                        WHERE V.IdUtente = ?
-                            AND V.IdContenuto = ?
-                            AND V.IdStagione = ?
-                            AND V.IdEpisodio = ?`
+  const checkVisual = 
+    `SELECT V.TempoVisualizzazione, E.Durata
+    FROM visualizzazioneEpisodi
+      V
+    JOIN Episodi E ON 
+        V.IdContenuto = E.IdContenuto
+        AND V.IdStagione = E.IdStagione
+        AND V.IdEpisodio = E.IdEpisodio
+    WHERE V.IdUtente = ?
+          AND V.IdContenuto = ?
+          AND V.IdStagione = ?
+          AND V.IdEpisodio = ?;`; 
 
     db.run(updateQuery,[TempoVisualizzazione, IdUtente, IdContenuto, IdStagione, IdEpisodio],function(err) {
       if (err) {
@@ -111,8 +110,38 @@ router.put('/:IdUtente/:IdContenuto/:IdStagione/:IdEpisodio', (req, res)=>{
             
         });
       
-});
+    });
  
+});
+
+// GET-> Restituisce tutte le visualizzazioni dei vari episodi di un utente 
+router.get('/utente/:IdUtente', (req, res) => {
+    const IdUtente = req.params.IdUtente;
+    const query = `
+      SELECT VE.*, E.Durata, C.Titolo
+      FROM visualizzazioneEpisodi VE
+      JOIN Episodi E ON 
+          VE.IdContenuto = E.IdContenuto AND
+          VE.IdStagione = E.IdStagione AND
+          VE.IdEpisodio = E.IdEpisodio
+      JOIN Contenuti C ON VE.IdContenuto = C.IdContenuto
+      WHERE VE.IdUtente = ?;`;
+
+    db.all(query, [IdUtente], (err, rows) => {
+        if (err) {
+            console.error('Errore nel recupero delle visualizzazioni:', err.message);
+            return res.status(500).json({ error: 'Errore nel database' });
+        }
+
+        // Arricchisci i dati con lo stato di completamento
+        const results = rows.map(row => ({
+            ...row,
+            Completato: row.TempoVisualizzazione >= row.Durata,
+            Percentuale: Math.min(Math.round((row.TempoVisualizzazione / row.Durata) * 100), 100)
+        }));
+
+        res.json(results);
+    });
 });
 
 module.exports = router;   

@@ -28,7 +28,7 @@ router.get('/:IdUtente/:IdContenuto', (req, res)=>{
 });
 
 // POST -> Crea una nuova visualizzazione
-router.post('/', (req, res)=>{
+router.post('/salva', (req, res)=>{
     const {IdUtente, IdContenuto} = req.body;
 
     // Controllo che ci sono tutti i parametri necessari per l'inserimento
@@ -39,7 +39,7 @@ router.post('/', (req, res)=>{
     // Query per inserire il tempo di visualizzazione
     const insertQuery = `INSERT INTO visualizzazioneFilm
                           (IdUtente, IdContenuto, TempoVisualizzazione)
-                          VALUES (?, ?, ?)`
+                          VALUES (?, ?, ?)`; 
     
 
   db.run(insertQuery, [IdUtente, IdContenuto, 0], (err, result) => {
@@ -60,15 +60,16 @@ router.put('/:IdUtente/:IdContenuto', (req, res)=>{
     const updateQuery = `UPDATE visualizzazioneFilm
                    SET TempoVisualizzazione = ?
                    WHERE IdUtente = ? 
-                   AND IdContenuto = ?`
+                   AND IdContenuto = ?`; 
 
     // Adesso bisogna controllare se la visualizzazione dell'film corrente è stata completata o meno
-  const checkVisual = `SELECT V.TempoVisualizzazione, E.Durata
-                        FROM visualizzazioneFilm V
-                        JOIN Film F ON 
-                            V.IdContenuto = F.IdContenuto
-                        WHERE V.IdUtente = ?
-                            AND V.IdContenuto = ?`
+  const checkVisual = 
+    `SELECT V.TempoVisualizzazione, E.Durata
+    FROM visualizzazioneFilm V
+    JOIN Film F ON 
+        V.IdContenuto = F.IdContenuto
+    WHERE V.IdUtente = ?
+        AND V.IdContenuto = ?`; 
 
     db.run(updateQuery,[TempoVisualizzazione, IdUtente, IdContenuto],function(err) {
       if (err) {
@@ -100,8 +101,35 @@ router.put('/:IdUtente/:IdContenuto', (req, res)=>{
             
         });
       
-});
+    });
   
+});
+
+router.get('/utente/:IdUtente', (req, res) => {
+    const { IdUtente } = req.params;
+    
+    const query = 
+      `SELECT VF.IdContenuto, C.Titolo, VF.TempoVisualizzazione, F.Durata,
+              ROUND((VF.TempoVisualizzazione * 100.0) / F.Durata, 2) AS PercentualeCompletamento
+        FROM visualizzazioneFilm VF
+        JOIN Film F ON VF.IdContenuto = F.IdContenuto
+        JOIN Contenuti C ON C.IdContenuto = F.IdContenuto
+        WHERE VF.IdUtente = ?
+              AND VF.TempoVisualizzazione > 0
+              AND VF.TempoVisualizzazione < F.Durata;`;
+
+    db.all(query, [IdUtente], (err, rows) => {
+        if (err) {
+            console.error('Errore nel recupero dei film in visione:', err.message);
+            return res.status(500).json({ error: 'Errore del server' });
+        }
+        
+        res.json(rows.map(row => ({
+            ...row,
+            PercentualeCompletamento: parseFloat(row.PercentualeCompletamento),
+            Tipo: 'Film'
+        })));
+    });
 });
 
 module.exports = router;  

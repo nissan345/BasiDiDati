@@ -15,9 +15,9 @@ router.get('/:idContenuto/accesso', (req, res) => {
   }
 
   const query = 
-    `SELECT u.DataNascita, u.Abbonamento, c.LimiteEta, c.DataUscita
-    FROM Utenti u, Contenuti c
-    WHERE u.IdUtente = ? AND c.IdContenuto = ?;`;
+    `SELECT U.DataNascita, U.Abbonamento, C.LimiteEta, C.DataUscita
+    FROM Utenti U, Contenuti C
+    WHERE U.IdUtente = ? AND C.IdContenuto = ?;`;
 
   db.get(query, [idUtente, idContenuto], (err, row) => {
     if (err) {

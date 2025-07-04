@@ -31,9 +31,9 @@ router.get('/:idContenuto', (req, res) =>{
 
     const query = `
         SELECT *
-        FROM SerieTV s
-        JOIN Contenuti c ON s.IdContenuto = c.IdContenuto
-        WHERE s.IdContenuto = ?;`; 
+        FROM SerieTV S
+        JOIN Contenuti C ON S.IdContenuto = C.IdContenuto
+        WHERE S.IdContenuto = ?;`; 
 
     // Gestione degli errori
     db.get(query, [idContenuto], (err, row)=>{

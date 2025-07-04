@@ -11,9 +11,9 @@ router.get('/utente/:idUtente', (req, res) =>{
 
     const query = `
         SELECT *
-        FROM ListaContenuti lc
-        JOIN Contenuti c ON lc.IdContenuto = c.IdContenuto
-        WHERE lc.IdUtente = ?;`;  
+        FROM ListaContenuti LC
+        JOIN Contenuti C ON LC.IdContenuto = C.IdContenuto
+        WHERE LC.IdUtente = ?;`;  
 
     // Gestione degli errori
     db.all(query, [idUtente], (err, rows)=>{
