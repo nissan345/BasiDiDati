@@ -5,18 +5,17 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../database'); 
 
-// GET -> Controllo accesso contenuto per utente
+// GET-> Verifica accesso ai contenuti
 router.get('/:idContenuto/accesso', (req, res) => {
   const { idContenuto } = req.params;
-  const { idUtente } = req.query; // ad esempio passa idUtente come query param
+  const { idUtente } = req.query;
 
   if (!idUtente) {
     return res.status(400).json({ error: 'idUtente è obbligatorio' });
   }
 
-  // Query che prende info su utente e contenuto per verificare accesso
-  const query = `
-    SELECT u.DataNascita, u.Abbonamento, c.LimiteEta, c.DataUscita
+  const query = 
+    `SELECT u.DataNascita, u.Abbonamento, c.LimiteEta, c.DataUscita
     FROM Utenti u, Contenuti c
     WHERE u.IdUtente = ? AND c.IdContenuto = ?;`;
 
@@ -32,7 +31,7 @@ router.get('/:idContenuto/accesso', (req, res) => {
     // Controllo età 
     const oggi = new Date();
     const dataNascita = new Date(row.DataNascita);
-    const eta = oggi.getFullYear() - dataNascita.getFullYear();
+    let eta = oggi.getFullYear() - dataNascita.getFullYear();  
     const m = oggi.getMonth() - dataNascita.getMonth();
     if (m < 0 || (m === 0 && oggi.getDate() < dataNascita.getDate())) {
         eta--;
@@ -40,20 +39,29 @@ router.get('/:idContenuto/accesso', (req, res) => {
 
     // Controllo data uscita
     const dataUscita = new Date(row.DataUscita); 
-    const tempoUscita = (oggi.getFullYear() - dataUscita.getFullYear()) * 12 + (oggi.getMonth() - dataUscita.getMonth());
+    const tempoUscita = (oggi.getFullYear() - dataUscita.getFullYear()) * 12 + 
+                        (oggi.getMonth() - dataUscita.getMonth());
     const abbonamentoPremium = row.Abbonamento === 1;
 
     if (!abbonamentoPremium && tempoUscita < 12) {
-      return res.status(403).json({ error: 'Utente non abbonato' });
-    }
-
+        return res.status(403).json({ 
+            error: 'SUBSCRIPTION_REQUIRED',
+            message: 'Contenuto disponibile solo per abbonati premium' 
+        });
+    } 
+    
     if (eta < row.LimiteEta) {
-      return res.status(403).json({ error: 'Accesso negato: limite età non rispettato' });
+        return res.status(403).json({ 
+            error: 'AGE_RESTRICTION',
+            message: `Limite di età: +${row.LimiteEta} anni` 
+        });
     }
-
+    
+    // Aggiunto caso di accesso consentito
     res.json({ message: 'Accesso consentito' });
   });
-});
+}); 
+
 
 // Get -> Per ottenere un contenuto in base al titolo di un contenuto
 router.get('/search', (req, res)=>{

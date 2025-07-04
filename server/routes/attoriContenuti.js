@@ -10,7 +10,7 @@ router.get('/:IdContenuto', (req, res) =>{
     const { IdContenuto } = req.params; 
 
     const query = `
-        SELECT a.CognomeAttore
+        SELECT a.NomeAttore, a.CognomeAttore
         FROM  AttoriContenuti ac 
         JOIN Attori a ON ac.IdAttore = a.IdAttore
         WHERE ac.IdContenuto = ?;`; 
