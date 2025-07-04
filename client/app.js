@@ -197,7 +197,16 @@ async function mostraDettagliFilmContent(contenuto) {
     const attoriString = attori.map(a => `${a.NomeAttore} ${a.CognomeAttore}`).join(', ');
     detailContent.innerHTML = `
         <div class="film-detail">
-            <img src="https://via.placeholder.com/300x450?text=Copertina+Film" alt="Copertina ${contenuto.Titolo}" style="float: left; margin-right: 20px; width: 300px; border-radius: 8px;">
+            <div class="detail-content-container">
+            <div class="content-poster-container">
+                <img src="/img/covers/${contenuto.IdContenuto}.jpeg" 
+                     alt="Copertina ${contenuto.Titolo}"
+                     class="content-poster"
+                     onerror="this.classList.add('hidden'); document.getElementById('fallback-${contenuto.IdContenuto}').classList.remove('hidden')">
+                <div id="fallback-${contenuto.IdContenuto}" class="poster-fallback hidden">
+                    ${contenuto.Titolo}
+                </div>
+            </div>
             <div>
                 <p><strong>Anno:</strong> ${new Date(contenuto.DataUscita).getFullYear()}</p>
                 <p><strong>Genere:</strong> ${generiString || 'N/D'}</p>
@@ -238,7 +247,16 @@ async function mostraDettagliSerieContent(serie) {
     const attoriString = attori.map(a => `${a.NomeAttore} ${a.CognomeAttore}`).join(', ');
     detailContent.innerHTML = `
         <div class="series-detail">
-            <img src="https://via.placeholder.com/300x450?text=Copertina+Serie" alt="Copertina ${serie.Titolo}" style="float: left; margin-right: 20px; width: 300px; border-radius: 8px;">
+            <div class="detail-content-container">
+            <div class="content-poster-container">
+                <img src="/img/covers/${serie.IdContenuto}.jpeg" 
+                     alt="Copertina ${serie.Titolo}"
+                     class="content-poster"
+                     onerror="this.classList.add('hidden'); document.getElementById('fallback-${serie.IdContenuto}').classList.remove('hidden')">
+                <div id="fallback-${serie.IdContenuto}" class="poster-fallback hidden">
+                    ${serie.Titolo}
+                </div>
+            </div>
             <div>
                 <p><strong>Anno:</strong> ${new Date(serie.DataUscita).getFullYear()}</p>
                 <p><strong>Genere:</strong> ${generiString || 'N/D'}</p>
@@ -311,9 +329,18 @@ function mostraDettaglioEpisodio(IdContenuto, IdStagione, IdEpisodio) {
             const detailContent = document.getElementById('detail-content');
             detailContent.innerHTML = `
                 <div class="episode-detail">
-                    <div style="display: flex; gap: 20px; margin-bottom: 20px;">
-                        <img src="https://via.placeholder.com/200x300?text=Copertina+Episodio" alt="Copertina episodio" style="border-radius: 8px;">
-                        <div>
+                     <div class="series-detail">
+            <div class="detail-content-container">
+            <div class="content-poster-container">
+                <img src="/img/covers/${IdContenuto}.jpeg" 
+                     alt="Copertina ${IdEpisodio}"
+                     class="content-poster"
+                     onerror="this.classList.add('hidden'); document.getElementById('fallback-${IdContenuto}').classList.remove('hidden')">
+                <div id="fallback-${IdContenuto}" class="poster-fallback hidden">
+                    ${IdEpisodio}
+                </div>
+            </div>
+            <div>
                             <p><strong>Stagione:</strong> ${IdStagione} - Episodio: ${IdEpisodio}</p>
                             <p><strong>Durata:</strong> ${e.Durata} min</p>
                             <p><strong>Valutazione:</strong> ⭐⭐⭐⭐☆ (4.0/5)</p>
@@ -354,11 +381,49 @@ function caricaContenutiSalvati() {
                             `mostraDettagliFilm(${contenuto.IdContenuto})` : 
                             `mostraDettagliSerie(${contenuto.IdContenuto})`
                         }">Vedi dettagli</button>
+                    <button class="btn btn-remove" onclick="rimuoviDaLista(${contenuto.IdContenuto}, this)">
+                                ❌ Rimuovi
+                            </button>
+                        </div>
                     </div>`;
                 container.appendChild(card);
             });
         })
         .catch(err => console.error('Errore nel caricamento contenuti salvati:', err));
+}
+
+// Funzione per rimuovere un contenuto dalla lista
+function rimuoviDaLista(idContenuto, buttonElement) {
+    if (!utenteCorrente || !idContenuto) return;
+
+    if (!confirm('Sei sicuro di voler rimuovere questo contenuto dalla tua lista?')) {
+        return;
+    }
+
+    fetch('/api/listaContenuti', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            idUtente: utenteCorrente.IdUtente,
+            idContenuto: idContenuto
+        })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Errore nella rimozione');
+        return response.json();
+    })
+    .then(data => {
+        // Rimuove la card dal DOM
+        const card = buttonElement.closest('.content-card');
+        card.parentNode.removeChild(card);
+        
+        // Aggiorna il contatore se necessario
+        alert(data.message || 'Contenuto rimosso con successo');
+    })
+    .catch(error => {
+        console.error('Errore:', error);
+        alert('Errore durante la rimozione del contenuto');
+    });
 }
 
 // Gestione visualizzazioni

@@ -1,7 +1,4 @@
 -- DATABASE 
-DROP TABLE IF EXISTS Utenti;
-DROP TABLE IF EXISTS Contenuti;
-DROP TABLE IF EXISTS AttoriContenuti;
 -- Tabella Utenti
 CREATE TABLE IF NOT EXISTS Utenti (
     IdUtente VARCHAR(50) PRIMARY KEY, 
