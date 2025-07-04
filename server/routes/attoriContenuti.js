@@ -10,10 +10,10 @@ router.get('/:IdContenuto', (req, res) =>{
     const { IdContenuto } = req.params; 
 
     const query = `
-        SELECT a.NomeAttore, a.CognomeAttore
-        FROM  AttoriContenuti ac 
-        JOIN Attori a ON ac.IdAttore = a.IdAttore
-        WHERE ac.IdContenuto = ?;`; 
+        SELECT A.NomeAttore, A.CognomeAttore
+        FROM  AttoriContenuti AC 
+        JOIN Attori A ON AC.IdAttore = A.IdAttore
+        WHERE AC.IdContenuto = ?;`; 
 
     // Gestione degli errori
     db.all(query, [IdContenuto], (err, rows)=>{
@@ -33,11 +33,11 @@ router.get('/search', (req, res) =>{
     const { nome = ''} = req.query;
 
     const query = `
-        SELECT c.*
-        FROM AttoriContenuti ac
-        JOIN Contenuti c ON ac.IdContenuto = c.IdContenuto
-        JOIN Attori a ON ac.IdAttore = a.IdAttore
-        WHERE (LOWER(a.NomeAttore) LIKE '%' || LOWER(?) || '%';`; 
+        SELECT C.*
+        FROM AttoriContenuti AC
+        JOIN Contenuti C ON AC.IdContenuto = C.IdContenuto
+        JOIN Attori A ON AC.IdAttore = A.IdAttore
+        WHERE (LOWER(A.NomeAttore) LIKE '%' || LOWER(?) || '%';`; 
 
     // Gestione degli errori
     db.all(query, [`%${nome || ''}%`], (err, rows)=>{

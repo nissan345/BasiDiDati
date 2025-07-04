@@ -10,8 +10,8 @@ router.get('/', (req, res) =>{
 
     const query = `
         SELECT *
-        FROM Film f
-        JOIN Contenuti c ON f.IdContenuto = c.IdContenuto;`; 
+        FROM Film F
+        JOIN Contenuti c ON F.IdContenuto = C.IdContenuto;`; 
 
     // Gestione degli errori
     db.all(query, [], (err, rows)=>{
@@ -32,9 +32,9 @@ router.get('/:idContenuto', (req, res) =>{
 
     const query = `
         SELECT *
-        FROM Film f
-        JOIN Contenuti c ON f.IdContenuto = c.IdContenuto
-        WHERE f.IdContenuto = ?;`;
+        FROM Film F
+        JOIN Contenuti C ON F.IdContenuto = C.IdContenuto
+        WHERE F.IdContenuto = ?;`;
 
     // Gestione degli errori
     db.get(query, [idContenuto], (err, row)=>{

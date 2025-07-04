@@ -10,10 +10,10 @@ router.get('/:IdContenuto', (req, res) =>{
     const { IdContenuto } = req.params; 
 
     const query = `
-        SELECT g.NomeGenere
-        FROM GeneriContenuti gc
-        JOIN Generi g ON gc.IdGenere = g.IdGenere
-        WHERE gc.IdContenuto = ?;`; 
+        SELECT G.NomeGenere
+        FROM GeneriContenuti GC
+        JOIN Generi G ON GC.IdGenere = G.IdGenere
+        WHERE GC.IdContenuto = ?;`; 
 
     // Gestione degli errori
     db.all(query, [IdContenuto], (err, rows)=>{
@@ -33,11 +33,11 @@ router.get('/search', (req, res) =>{
     const { nome = '' } = req.query;
 
     const query = `
-        SELECT c.*
-        FROM GeneriContenuti gc
-        JOIN Contenuti c ON gc.IdContenuto = c.IdContenuto
-        JOIN Generi g ON gc.IdGenere = g.IdGenere
-        WHERE (LOWER(g.NomeGenere) LIKE '%' || LOWER(?) || '%' );`; 
+        SELECT C.*
+        FROM GeneriContenuti GC
+        JOIN Contenuti C ON GC.IdContenuto = C.IdContenuto
+        JOIN Generi G ON GC.IdGenere = G.IdGenere
+        WHERE (LOWER(G.NomeGenere) LIKE '%' || LOWER(?) || '%' );`; 
 
     // Gestione degli errori
     db.all(query, [nome], (err, rows)=>{
